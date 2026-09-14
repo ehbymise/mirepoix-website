@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirepoix — Built for bartenders and chefs.</title>
+  <meta name="description" content="Mirepoix is the app bartenders and chefs use to capture ideas on the fly — by voice, photo, or text — and develop them into full specs with the help of AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0C0907;
+      --bg-elevated:  #111009;
+      --surface:      #161009;
+      --surface-up:   #1E160C;
+      --border:       #221810;
+      --orange:       #D4561A;
+      --orange-bright:#E8642A;
+      --orange-dim:   #8B3510;
+      --orange-subtle:#1A0D05;
+      --text:         #F0E8E0;
+      --text-2:       #C0B0A4;
+      --text-3:       #8A7A70;
+      --text-4:       #4A3A30;
+      --green:        #2DB87A;
+      --blue:         #4A90D9;
+      --gold:         #C8A060;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── Utility ──────────────────────────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    /* ── Scroll animations ────────────────────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Nav ──────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(12, 9, 7, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .nav-wordmark {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--orange);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-link {
+      font-size: 13px;
+      color: var(--text-3);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--orange);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--orange-bright); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    .btn-outline:hover { border-color: var(--orange); color: var(--text); }
+
+    /* ── Hero ─────────────────────────────────────────────────────────── */
+    .hero {
+      padding: 140px 0 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle radial glow behind hero */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 500px;
+      background: radial-gradient(ellipse at center top, rgba(212, 86, 26, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-label {
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 24px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--orange);
+    }
+    .hero-desc {
+      font-size: 17px;
+      color: var(--text-2);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.75;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .hero-ctas .btn {
+      padding: 13px 28px;
+      font-size: 14px;
+    }
+    .hero-subtext {
+      font-size: 12px;
+      color: var(--text-4);
+      letter-spacing: 0.3px;
+    }
+
+    /* App Store Badge */
+    .app-store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: opacity 0.2s;
+    }
+    .app-store-badge:hover { opacity: 0.9; }
+    .app-store-badge svg { width: 20px; height: 20px; }
+
+    /* ── Phone mockup ─────────────────────────────────────────────────── */
+    .hero-mockup {
+      margin: 60px auto 0;
+      max-width: 320px;
+      position: relative;
+    }
+    .phone-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .phone-screen {
+      background: var(--surface);
+      border-radius: 26px;
+      overflow: hidden;
+      aspect-ratio: 9/19;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-screen-nav {
+      background: var(--bg-elevated);
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .phone-wordmark {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: var(--orange);
+    }
+    .phone-screen-body {
+      flex: 1;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .phone-section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 4px;
+    }
+    .spark-card {
+      background: var(--surface-up);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .spark-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .spark-meta {
+      font-size: 10px;
+      color: var(--text-3);
+      display: flex;
+      justify-content: space-between;
+    }
+    .spark-status {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .status-sparked { background: rgba(74,144,217,0.15); color: var(--blue); }
+    .status-approved { background: rgba(45,184,122,0.15); color: var(--green); }
+    .status-review { background: rgba(200,160,96,0.15); color: var(--gold); }
+
+    /* ── Social proof / pill bar ──────────────────────────────────────── */
+    .pill-bar {
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 0;
+    }
+    .pill-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .pill-stat {
+      text-align: center;
+    }
+    .pill-stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--orange);
+      display: block;
+    }
+    .pill-stat-label {
+      font-size: 11px;
+      color: var(--text-3);
+      letter-spacing: 0.4px;
+    }
+    .pill-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+    }
+
+    /* ── Features ─────────────────────────────────────────────────────── */
+    .features {
+      padding: 96px 0;
+    }
+    .features-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .features-header h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-top: 14px;
+      color: var(--text);
+    }
+    .features-header p {
+      font-size: 16px;
+      color: var(--text-2);
+      margin-top: 12px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .feature-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px 32px;
+      transition: border-color 0.2s;
+    }
+    .feature-card:hover { border-color: var(--orange-dim); }
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--orange-subtle);
+      border: 1px solid rgba(212,86,26,0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      font-size: 18px;
+    }
+    .feature-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+
+    /* ── How it works ─────────────────────────────────────────────────── */
+    .how {
+      padding: 0 0 96px;
+    }
+    .how-inner {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 56px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .how-text h2 {
+      font-size: clamp(26px, 3.5vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .how-text p {
+      font-size: 15px;
+      color: var(--text-2);
+      line-height: 1.75;
+      margin-bottom: 20px;
+    }
+    .how-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .how-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+    .how-step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--orange-subtle);
+      border: 1px solid rgba(212,86,26,0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange);
+      margin-top: 1px;
+    }
+    .how-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .how-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .how-chip-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .how-chip-text {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .how-chip-text strong {
+      display: block;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    /* ── Pricing ──────────────────────────────────────────────────────── */
+    .pricing {
+      padding: 0 0 96px;
+    }
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .pricing-header h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-top: 14px;
+      color: var(--text);
+    }
+    .pricing-header p {
+      font-size: 16px;
+      color: var(--text-2);
+      margin-top: 12px;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .tier-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px 32px;
+    }
+    .tier-card.featured {
+      border-color: var(--orange);
+      background: var(--surface);
+      position: relative;
+    }
+    .featured-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--orange);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .tier-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+    .tier-price {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      letter-spacing: -1px;
+    }
+    .tier-price-unit {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-3);
+      letter-spacing: 0;
+    }
+    .tier-desc {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tier-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .tier-features li {
+      font-size: 13px;
+      color: var(--text-2);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .tier-features li::before {
+      content: '·';
+      color: var(--orange);
+      font-size: 16px;
+      line-height: 1;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+    .tier-cta {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .tier-card.featured .tier-cta {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+    }
+    .tier-card.featured .tier-cta:hover { background: var(--orange-bright); }
+    .tier-card:not(.featured) .tier-cta {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    .tier-card:not(.featured) .tier-cta:hover { border-color: var(--orange); color: var(--text); }
+
+    /* ── Quote / CTA band ─────────────────────────────────────────────── */
+    .cta-band {
+      padding: 0 0 96px;
+    }
+    .cta-band-inner {
+      background: linear-gradient(135deg, var(--orange-subtle) 0%, var(--surface) 100%);
+      border: 1px solid rgba(212,86,26,0.2);
+      border-radius: 20px;
+      padding: 64px 48px;
+      text-align: center;
+    }
+    .cta-band h2 {
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      margin-bottom: 16px;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta-band p {
+      font-size: 16px;
+      color: var(--text-2);
+      margin-bottom: 36px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta-band .btn {
+      padding: 14px 32px;
+      font-size: 15px;
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 48px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-wordmark {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: var(--orange);
+    }
+    .footer-tagline {
+      font-size: 12px;
+      color: var(--text-4);
+      margin-top: 4px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--text-4);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text-3); }
+    .footer-copy {
+      width: 100%;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-4);
+      text-align: center;
+    }
+
+    /* ── Responsive ───────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero { padding: 100px 0 72px; }
+
+      .nav-right .nav-link { display: none; }
+
+      .how-inner {
+        grid-template-columns: 1fr;
+        padding: 36px 24px;
+        gap: 36px;
+      }
+
+      .pill-bar-inner { gap: 20px; }
+      .pill-divider { display: none; }
+
+      .cta-band-inner { padding: 40px 24px; }
+
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { letter-spacing: -0.5px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Nav ──────────────────────────────────────────────────────────── -->
+  <nav>
+    <div class="container">
+      <div class="nav-inner">
+        <span class="nav-wordmark">MIREPOIX</span>
+        <div class="nav-right">
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#pricing" class="nav-link">Pricing</a>
+          <a href="#download" class="btn btn-primary">Download</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-label label fade-up">For bartenders &amp; chefs · Free to start · iOS</div>
+      <h1 class="fade-up">Your best ideas,<br /><em>built for the shift.</em></h1>
+      <p class="hero-desc fade-up">
+        Capture a cocktail or recipe idea by voice, photo, or text. Let AI build out the spec.
+        Share it with your team. Move dishes and drinks from spark to signed off — without losing anything between services.
+      </p>
+      <div class="hero-ctas fade-up" id="download">
+        <a href="#" class="app-store-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+          </svg>
+          Download on the App Store
+        </a>
+        <a href="#features" class="btn btn-outline">See how it works</a>
+      </div>
+      <p class="hero-subtext fade-up" style="margin-top:12px;">iOS · Free to start · Bar &amp; culinary teams · Mise Line from $9/mo</p>
+
+      <!-- Phone mockup -->
+      <div class="hero-mockup fade-up">
+        <div class="phone-shell">
+          <div class="phone-screen">
+            <div class="phone-screen-nav">
+              <div class="phone-wordmark">MIREPOIX</div>
+            </div>
+            <div class="phone-screen-body">
+              <div class="phone-section-label">The Pass · Tuesday</div>
+
+              <div class="spark-card">
+                <div class="spark-title">Smoke &amp; Fig</div>
+                <div class="spark-meta">
+                  <span>Mezcal · Fig jam · Lemon</span>
+                  <span class="spark-status status-approved">Approved</span>
+                </div>
+              </div>
+
+              <div class="spark-card">
+                <div class="spark-title">Charred Leek Bisque</div>
+                <div class="spark-meta">
+                  <span>Leek · Cream · Tarragon</span>
+                  <span class="spark-status status-review">In Review</span>
+                </div>
+              </div>
+
+              <div class="spark-card">
+                <div class="spark-title">Burnt Sugar Sour</div>
+                <div class="spark-meta">
+                  <span>Bourbon · Caramel bitters</span>
+                  <span class="spark-status status-sparked">Sparked</span>
+                </div>
+              </div>
+
+              <div class="spark-card">
+                <div class="spark-title">Miso Glazed Duck</div>
+                <div class="spark-meta">
+                  <span>Duck breast · White miso · Scallion</span>
+                  <span class="spark-status status-sparked">Sparked</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pill bar ──────────────────────────────────────────────────────── -->
+  <div class="pill-bar">
+    <div class="container">
+      <div class="pill-bar-inner">
+        <div class="pill-stat">
+          <span class="pill-stat-num">iOS</span>
+          <span class="pill-stat-label">Available on App Store</span>
+        </div>
+        <div class="pill-divider"></div>
+        <div class="pill-stat">
+          <span class="pill-stat-num">AI</span>
+          <span class="pill-stat-label">Spec Builder included</span>
+        </div>
+        <div class="pill-divider"></div>
+        <div class="pill-stat">
+          <span class="pill-stat-num">$0</span>
+          <span class="pill-stat-label">Free to start, always</span>
+        </div>
+        <div class="pill-divider"></div>
+        <div class="pill-stat">
+          <span class="pill-stat-num">Bar &amp; BOH</span>
+          <span class="pill-stat-label">Built for both sides</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Features ──────────────────────────────────────────────────────── -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features-header fade-up">
+        <div class="label">Built for how you actually work</div>
+        <h2>Bar program. Kitchen program.<br />One tool.</h2>
+        <p>Whether you're behind the bar or behind the line — from the moment an idea hits to the night it's on the menu, Mirepoix holds it all.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card fade-up">
+          <div class="feature-icon">🎙️</div>
+          <h3>Capture any way you can</h3>
+          <p>Voice, photo, or text. Whether you're mid-service or mid-prep, the idea lands before it disappears.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon">✦</div>
+          <h3>AI Spec Builder</h3>
+          <p>Describe the concept — cocktail or dish. Mirepoix builds the full spec: ingredients, technique, ratios, plating. Done.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon">👥</div>
+          <h3>Team collaboration</h3>
+          <p>Bartenders and chefs on the same page. Comment, react, and move ideas from spark to signed off — together.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon">📋</div>
+          <h3>The Pass</h3>
+          <p>Your team's live feed — every dish and drink in development, all in one place. No more lost napkin notes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ───────────────────────────────────────────────────── -->
+  <section class="how">
+    <div class="container">
+      <div class="how-inner fade-up">
+        <div class="how-text">
+          <div class="label" style="margin-bottom:14px;">The flow</div>
+          <h2>From spark to spec in minutes.</h2>
+          <p>
+            The best programs — bar or kitchen — run on ideas. Mirepoix makes sure none of them slip through the cracks,
+            from the first thought to the signed-off recipe.
+          </p>
+          <ol class="how-steps">
+            <li>
+              <span class="how-step-num">1</span>
+              <span><strong style="color:var(--text);">Spark an idea</strong> — voice memo, photo, or quick note. Takes seconds.</span>
+            </li>
+            <li>
+              <span class="how-step-num">2</span>
+              <span><strong style="color:var(--text);">AI builds the spec</strong> — ingredients, ratios, technique, glassware. Editable.</span>
+            </li>
+            <li>
+              <span class="how-step-num">3</span>
+              <span><strong style="color:var(--text);">Share with your team</strong> — comment, refine, and mark it ready for the bar.</span>
+            </li>
+            <li>
+              <span class="how-step-num">4</span>
+              <span><strong style="color:var(--text);">Sign off and add to the menu</strong> — the spec lives in your kitchen, always accessible.</span>
+            </li>
+          </ol>
+        </div>
+        <div class="how-visual">
+          <div class="how-chip">
+            <span class="how-chip-icon">🎙️</span>
+            <div class="how-chip-text">
+              <strong>Voice capture</strong>
+              "Smoky mezcal with fig and a citrus finish — maybe a charred lemon wedge."
+            </div>
+          </div>
+          <div class="how-chip">
+            <span class="how-chip-icon">✦</span>
+            <div class="how-chip-text">
+              <strong>AI Spec Builder</strong>
+              Mezcal 1.5 oz · Fig jam 0.5 oz · Lemon juice 0.75 oz · Mole bitters 2 dash · Charred lemon
+            </div>
+          </div>
+          <div class="how-chip">
+            <span class="how-chip-icon">👥</span>
+            <div class="how-chip-text">
+              <strong>Chef &amp; bar team feedback</strong>
+              "Love the concept. Try agave instead of fig jam — more balanced."
+            </div>
+          </div>
+          <div class="how-chip">
+            <span class="how-chip-icon">✅</span>
+            <div class="how-chip-text">
+              <strong>Signed off by Beverage Director</strong>
+              "Smoke &amp; Fig" — Opening menu, Station 3
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pricing ────────────────────────────────────────────────────────── -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="pricing-header fade-up">
+        <div class="label">Pricing</div>
+        <h2>Start free. Scale with your team.</h2>
+        <p>For bar teams, kitchen teams, and everyone in between. No commitment to get started.</p>
+      </div>
+
+      <div class="pricing-grid">
+
+        <div class="tier-card fade-up">
+          <div class="tier-name">Free</div>
+          <div class="tier-price">$0 <span class="tier-price-unit">/ forever</span></div>
+          <div class="tier-desc">Everything you need to get started.</div>
+          <ul class="tier-features">
+            <li>10 AI sparks per month</li>
+            <li>Voice, photo &amp; text capture</li>
+            <li>Personal kitchen</li>
+            <li>Full idea library</li>
+            <li>Trending articles</li>
+          </ul>
+          <a href="#download" class="tier-cta">Download free</a>
+        </div>
+
+        <div class="tier-card featured fade-up">
+          <span class="featured-badge">Most popular</span>
+          <div class="tier-name">Mise Line</div>
+          <div class="tier-price">$9 <span class="tier-price-unit">/ month</span></div>
+          <div class="tier-desc">For serious bar and kitchen teams building serious programs.</div>
+          <ul class="tier-features">
+            <li>Unlimited AI sparks</li>
+            <li>Team collaboration</li>
+            <li>Full spec builder</li>
+            <li>Invite teammates</li>
+            <li>Comments &amp; reactions</li>
+            <li>Role-based permissions</li>
+          </ul>
+          <a href="#download" class="tier-cta">Get Mise Line</a>
+        </div>
+
+        <div class="tier-card fade-up">
+          <div class="tier-name">Brigade</div>
+          <div class="tier-price" style="font-size:24px; padding-top:6px;">Coming soon</div>
+          <div class="tier-desc">For groups and multi-venue operations.</div>
+          <ul class="tier-features">
+            <li>Everything in Mise Line</li>
+            <li>Multiple kitchens</li>
+            <li>Toast POS integration</li>
+            <li>Advanced analytics</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="mailto:tyler@ehbymise.com" class="tier-cta">Get notified</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA Band ───────────────────────────────────────────────────────── -->
+  <section class="cta-band">
+    <div class="container">
+      <div class="cta-band-inner fade-up">
+        <div class="label" style="margin-bottom:20px;">Your ideas won't wait</div>
+        <h2>Start building your program tonight.</h2>
+        <p>Free to download. No card required. The best bartenders and chefs don't wait for the right moment — they make it.</p>
+        <a href="#" class="btn btn-primary">Download on the App Store</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────────────────── -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-wordmark">MIREPOIX</div>
+          <div class="footer-tagline">Built for bartenders and chefs.</div>
+        </div>
+        <div class="footer-links">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="https://ehbymise.com/privacy">Privacy Policy</a>
+          <a href="mailto:tyler@ehbymise.com">Contact</a>
+        </div>
+      </div>
+      <div class="footer-copy">
+        &copy; 2026 Mise Studios LLC / EH By Mise &nbsp;·&nbsp; usemirepoix.com
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Scroll animation script ────────────────────────────────────────── -->
+  <script>
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.fade-up').forEach((el, i) => {
+      el.style.transitionDelay = (i % 4) * 60 + 'ms';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
